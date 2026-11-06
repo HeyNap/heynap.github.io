@@ -19,7 +19,7 @@ Setting up the domain, GitHub, the stores and the search consoles: [SETUP.md](SE
 | `assets/lang.js` | Closes the footer's language picker on a click elsewhere |
 | `ro/`, `en-GB/`, … | The home page per App Store locale (see below) |
 | `assets/fonts/` | Quicksand and Lato, subset to Latin + Latin Extended (Romanian and most European languages), WOFF2, self-hosted (no Google Fonts requests) |
-| `assets/img/` | Icons, store screenshots per locale (`store/`), App Store badges per language, social cards |
+| `assets/img/` | Icons, store screenshots per locale (`store/`), App Store and Google Play badges per language, social cards |
 | `robots.txt`, `sitemap.xml`, `llms.txt` | For search engines and AI assistants |
 | `site.webmanifest` | Icons, and `related_applications` for Android's install prompt |
 | `.well-known/` | `apple-app-site-association` (universal links, password autofill), `assetlinks.json` (Android app links), `security.txt` |
@@ -72,6 +72,12 @@ every page, the hreflang links, and the home pages' entries in `sitemap.xml`.
   (`https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/<lang-region>?size=250x83`,
   e.g. `ro-ro`, `nb-no`, `zh-tw`); English locales share `badge-app-store.svg`, fr-CA
   uses fr-FR's. Their alt text, Apple's wording, is `BADGE_ALT` in the script.
+  Google's: `assets/img/badge-google-play-<locale>.png` from
+  `https://play.google.com/intl/en_us/badges/static/images/badges/<lang>_badge_web_generic.png`
+  (e.g. `es-419`, `fr-ca`, `pt-br`, `pt` for pt-PT, `zh-tw`), cropped to the badge's
+  edges and shrunk with `pngquant --quality 70-95` and `oxipng -o 4` (about 5 KB); English
+  locales share `badge-google-play.png`. Their alt text, the badge's wording, is
+  `play_alt` in each locale's JSON. The Play link's `hl` is `LOCALES`' last column.
 - **A new locale:** its entry in `LOCALES` (the script), its JSON, its screenshots and
   badge, then run the script.
 

@@ -6,7 +6,8 @@ the home page's entries in sitemap.xml.
 The words: tools/site-i18n/<locale>.json (the page) and _store.json (the
 screenshots' alt text: each one's storeCopy headline and sub-line, exported
 from the app's lib/harness/store_shots.dart; see README). The screenshots:
-assets/img/store/<locale>/; the badges: assets/img/badge-app-store-<locale>.svg.
+assets/img/store/<locale>/; the badges: assets/img/badge-app-store-<locale>.svg and
+badge-google-play-<locale>.png.
 
 Run from the repo root: python3 tools/build-locales.py
 """
@@ -86,6 +87,11 @@ def badge(loc):
     return f, round(52 * w / h), 52
 
 
+def play_badge(loc):
+    """Google's badge for the locale: English locales share badge-google-play.png."""
+    return 'badge-google-play.png' if loc.startswith('en-') else f'badge-google-play-{loc}.png'
+
+
 def badge_alt(loc):
     return BADGE_ALT.get(loc) or BADGE_ALT[loc[:2]]
 
@@ -159,8 +165,7 @@ def page(loc, t, store, order):
         lz = ' loading="lazy"' if lazy else ''
         return f'''      <div class="stores">
         <a class="apple" href="https://apps.apple.com/app/idAPP_STORE_ID"><img src="/assets/img/{b}" width="{bw}" height="{bh}" alt="{e(badge_alt(loc))}"{lz}></a>
-        <!-- Android launch: uncomment. -->
-        <!-- <a class="play" href="https://play.google.com/store/apps/details?id=app.heynap.mobile&amp;hl={hl}"><img src="/assets/img/badge-google-play.png" width="175" height="52" alt="{e(t["play_alt"])}"{lz}></a> -->
+        <a class="play" href="https://play.google.com/store/apps/details?id=app.heynap.mobile&amp;hl={hl}"><img src="/assets/img/{play_badge(loc)}" width="175" height="52" alt="{e(t["play_alt"])}"{lz}></a>
       </div>'''
 
     return f'''<!doctype html>
@@ -230,7 +235,7 @@ def page(loc, t, store, order):
         "name": "HeyNap",
         "inLanguage": "{lang}",
         "description": {j(t["app_description"])},
-        "operatingSystem": "iOS",
+        "operatingSystem": "iOS, Android",
         "applicationCategory": "HealthApplication",
         "image": "{SITE}/assets/img/icon-512.png",
         "screenshot": [
