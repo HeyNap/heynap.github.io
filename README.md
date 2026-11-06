@@ -28,8 +28,6 @@ Setting up the domain, GitHub, the stores and the search consoles: [SETUP.md](SE
 
 ## Placeholders to fill
 
-- `APP_STORE_ID` (in `index.html` twice, `site.webmanifest`, `llms.txt`): the App Store's
-  numeric app id. Also uncomment the `apple-itunes-app` meta in `index.html`.
 - `REPLACE_WITH_PLAY_APP_SIGNING_SHA256` in `.well-known/assetlinks.json`.
 
 ## Rebuilding the images

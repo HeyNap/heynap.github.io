@@ -53,6 +53,27 @@ LOCALES = {
     'zh-Hant': ('zh-Hant', 'zh_TW', '繁體中文', 'zh-TW'),
 }
 
+APP_STORE_ID = '6827578736'
+
+# id: (App Store storefront, its language when not the storefront's main one). Russian has
+# no storefront of ours in Russian (Russia isn't a launch country), so the US one, which
+# lists Russian.
+STOREFRONT = {
+    'en-US': ('us', ''), 'en-GB': ('gb', ''), 'en-AU': ('au', ''), 'en-CA': ('ca', ''),
+    'es-MX': ('mx', ''), 'es-ES': ('es', ''), 'de-DE': ('de', ''), 'fr-FR': ('fr', ''),
+    'fr-CA': ('ca', 'fr-CA'), 'it': ('it', ''), 'nl-NL': ('nl', ''), 'pt-BR': ('br', ''),
+    'pt-PT': ('pt', ''), 'da': ('dk', ''), 'no': ('no', ''), 'sv': ('se', ''), 'fi': ('fi', ''),
+    'pl': ('pl', ''), 'cs': ('cz', ''), 'sk': ('sk', ''), 'hu': ('hu', ''), 'ro': ('ro', ''),
+    'hr': ('hr', ''), 'el': ('gr', ''), 'ru': ('us', 'ru'), 'th': ('th', ''), 'ja': ('jp', ''),
+    'ko': ('kr', ''), 'zh-Hant': ('tw', ''),
+}
+
+
+def app_store(loc):
+    cc, l = STOREFRONT[loc]
+    return f'https://apps.apple.com/{cc}/app/id{APP_STORE_ID}' + (f'?l={l}' if l else '')
+
+
 # Apple's badge wording, the badge's alt text.
 BADGE_ALT = {
     'en': 'Download on the App Store', 'es-MX': 'Descárgalo en el App Store',
@@ -164,7 +185,7 @@ def page(loc, t, store, order):
     def stores(lazy):
         lz = ' loading="lazy"' if lazy else ''
         return f'''      <div class="stores">
-        <a class="apple" href="https://apps.apple.com/app/idAPP_STORE_ID"><img src="/assets/img/{b}" width="{bw}" height="{bh}" alt="{e(badge_alt(loc))}"{lz}></a>
+        <a class="apple" href="{app_store(loc)}"><img src="/assets/img/{b}" width="{bw}" height="{bh}" alt="{e(badge_alt(loc))}"{lz}></a>
         <a class="play" href="https://play.google.com/store/apps/details?id=app.heynap.mobile&amp;hl={hl}"><img src="/assets/img/{play_badge(loc)}" width="175" height="52" alt="{e(t["play_alt"])}"{lz}></a>
       </div>'''
 
@@ -181,8 +202,8 @@ def page(loc, t, store, order):
   <meta name="theme-color" content="#0E0F13">
   <meta name="color-scheme" content="dark">
 
-  <!-- Smart App Banner (Safari on iPhone): uncomment with the App Store id. -->
-  <!-- <meta name="apple-itunes-app" content="app-id=APP_STORE_ID"> -->
+  <!-- Smart App Banner (Safari on iPhone and iPad) -->
+  <meta name="apple-itunes-app" content="app-id={APP_STORE_ID}">
 
   <!-- Sharing -->
   <meta property="og:type" content="website">

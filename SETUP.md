@@ -71,9 +71,9 @@ That's normal; don't change DNS while waiting. `www.heynap.app` redirects to
 - License Agreement: either keep Apple's standard EULA, or set a custom one that
   links `https://heynap.app/terms/` (section 16 has Apple's required terms).
 
-Then put the app's numeric id (App Store Connect → App Information → Apple ID) in place
-of `APP_STORE_ID` (`index.html` twice, `site.webmanifest`, `llms.txt`) and uncomment
-the `apple-itunes-app` meta in `index.html`: Safari then shows the Smart App Banner.
+The app's numeric id (App Store Connect → App Information → Apple ID), 6827578736, is
+`APP_STORE_ID` in `tools/build-locales.py` (each page's badge link, to its storefront,
+and the Smart App Banner), in `site.webmanifest` and in `llms.txt`.
 
 **The iOS app**: add the Associated Domains capability with `applinks:heynap.app`
 and `webcredentials:heynap.app`. The site's `apple-app-site-association` already

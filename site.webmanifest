@@ -17,6 +17,6 @@
   "prefer_related_applications": true,
   "related_applications": [
     { "platform": "play", "url": "https://play.google.com/store/apps/details?id=app.heynap.mobile", "id": "app.heynap.mobile" },
-    { "platform": "itunes", "url": "https://apps.apple.com/app/idAPP_STORE_ID" }
+    { "platform": "itunes", "url": "https://apps.apple.com/us/app/id6827578736", "id": "6827578736" }
   ]
 }
