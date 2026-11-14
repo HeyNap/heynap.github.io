@@ -212,7 +212,7 @@
  "it": {
   "name": "Italian",
   "ring": [
-   "Prevede pisolini e nanna.",
+   "Prevediamo ogni nanna, di giorno e di notte.",
    "In base all'età del tuo bambino e al sonno che registri."
   ],
   "remind": [
@@ -242,11 +242,11 @@
  "cs": {
   "name": "Czech",
   "ring": [
-   "Předpovídá denní spánky i večerku.",
+   "Předpovídáme každý spánek miminka.",
    "Podle věku miminka a spánku, který zapíšete."
   ],
   "remind": [
-   "Připomeneme vám spánek i večerku včas.",
+   "Ozveme se před každým spánkem miminka.",
    "A když spánek vypadne, plán upravíme."
   ],
   "add": [
@@ -257,11 +257,11 @@
  "hu": {
   "name": "Hungarian",
   "ring": [
-   "Megjósolja a napközbeni alvásokat és a lefekvést.",
+   "Előre jelezzük a babád minden alvását.",
    "A babád kora és a naplózott alvás alapján."
   ],
   "remind": [
-   "Emlékeztetünk alvás és lefekvés előtt.",
+   "Emlékeztetünk a babád minden alvása előtt.",
    "És ha egy alvás kimarad, igazítunk a terven."
   ],
   "add": [
@@ -332,11 +332,11 @@
  "ro": {
   "name": "Romanian",
   "ring": [
-   "Prezice somnurile de zi și culcarea.",
+   "Prezicem fiecare somn al bebelușului.",
    "După vârsta bebelușului și somnul pe care îl notezi."
   ],
   "remind": [
-   "Îți amintim înainte de somn și de culcare.",
+   "Îți amintim înainte de fiecare somn al bebelușului.",
    "Și adaptăm planul când un somn e sărit."
   ],
   "add": [
@@ -347,11 +347,11 @@
  "hr": {
   "name": "Croatian",
   "ring": [
-   "Predviđa dnevno spavanje i lijeganje.",
+   "Predviđamo svako bebino spavanje.",
    "Prema dobi vaše bebe i snu koji bilježite."
   ],
   "remind": [
-   "Podsjetit ćemo vas prije dnevnog spavanja i lijeganja.",
+   "Podsjetit ćemo vas prije svakog bebinog spavanja.",
    "A kad spavanje izostane, prilagodimo plan."
   ],
   "add": [
@@ -407,11 +407,11 @@
  "sk": {
   "name": "Slovak",
   "ring": [
-   "Predpovedá denné spánky aj večierku.",
+   "Predpovedáme každý spánok bábätka.",
    "Podľa veku bábätka a spánku, ktorý zapisujete."
   ],
   "remind": [
-   "Pripomenieme vám spánky aj večierku včas.",
+   "Ozveme sa pred každým spánkom bábätka.",
    "A keď spánok vypadne, plán upravíme."
   ],
   "add": [
