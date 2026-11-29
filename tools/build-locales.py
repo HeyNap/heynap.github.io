@@ -199,7 +199,7 @@ def page(loc, t, store, order):
   <meta name="description" content="{e(t["description"])}">
   <link rel="canonical" href="{url}">
 {alternates}
-  <meta name="theme-color" content="#0E0F13">
+  <meta name="theme-color" content="#130F20">
   <meta name="color-scheme" content="dark">
 
   <!-- Smart App Banner (Safari on iPhone and iPad) -->

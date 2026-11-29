@@ -15,7 +15,7 @@ Setting up the domain, GitHub, the stores and the search consoles: [SETUP.md](SE
 | `support/` | Contact, subscriptions, restoring purchases, deleting data (`/support/#delete`) |
 | `privacy/`, `terms/` | The legal pages, for the app as it is: offline, no accounts, Firebase and Amplitude for usage data and crash reports. Accounts or sync need them updated first (the 26 Oct accounts-ready versions are in git: `a643f52`) |
 | `404.html` | Not found |
-| `assets/site.css` | All styles (the app's Slate palette) |
+| `assets/site.css` | All styles (the app's palette: Dusk since the 1.0.4 release, Slate before) |
 | `assets/lang.js` | Closes the footer's language picker on a click elsewhere |
 | `ro/`, `en-GB/`, … | The home page per App Store locale (see below) |
 | `assets/fonts/` | Quicksand and Lato, subset to Latin + Latin Extended (Romanian and most European languages), WOFF2, self-hosted (no Google Fonts requests) |
@@ -39,8 +39,8 @@ tools/build-assets.sh
 It renders the icon from the Icon Composer layers (`tools/icon-layers/`, copied from
 `../appicon/icon-composer.icon`) in Chrome for Testing, the social cards from
 `tools/og.html` (which uses `tools/screens/next-nap.png`; the screens there are 780 × 1768,
-captured from the app's harness with `heynap/review/capture.py`, palette
-Slate (`palette=slate`): `app tab=today now=2026-09-19T10:15`, `log log=addmore`,
+captured from the app's harness with `heynap/review/capture.py`, in the palette the
+app ships (Dusk since 1.0.4; `palette=dusk`): `app tab=today now=2026-09-19T10:15`, `log log=addmore`,
 `app tab=stats now=2026-09-19T20:30`). Needs `node`, `cwebp`, `pngquant`, `oxipng`.
 
 ## The home page per locale
