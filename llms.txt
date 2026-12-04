@@ -21,5 +21,5 @@ HeyNap is published by Diaconu Mobile Apps SRL (Iasi, Romania; CUI 38455506, J22
 
 ## Download
 
-- [App Store](https://apps.apple.com/us/app/id6827578736?pt=119058036&ct=llms_txt-download_list-en_us&mt=8)
+- [App Store](https://apps.apple.com/us/app/id6827578736?pt=119058036&ct=llms_txt&mt=8)
 - [Google Play](https://play.google.com/store/apps/details?id=app.heynap.mobile&referrer=utm_source%3Dllms_txt%26utm_medium%3Ddownload_list%26utm_campaign%3Den_us)

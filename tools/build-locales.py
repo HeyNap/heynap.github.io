@@ -81,30 +81,22 @@ STOREFRONT = {
 # Every store link says where it sat (README, "Store links"): Google Play's install
 # referrer as utm_source (website, llms_txt), utm_medium (the placement: hero_badge…) and
 # utm_campaign (the locale id in lower case, en_us, zh_hant; all for the manifest), and
-# App Store Connect's campaign token, ct, as "<source>-<placement>-<campaign>" with
-# website shortened to web (Apple takes 30 characters). One word each: the app keeps
-# Play's values as they come.
+# App Store Connect's campaign token, ct, the source alone (Andrei, 4 Dec: App Analytics
+# splits by territory itself, and finer campaigns would mostly sit under Apple's
+# threshold of 5). One word each: the app keeps Play's values as they come.
 TAG = re.compile(r'[a-z0-9_]+')
-APPLE_SOURCE = {'website': 'web'}
 
 
 def campaign(loc):
     return loc.lower().replace('-', '_')
 
 
-def apple_ct(source, placement, camp):
-    ct = f'{APPLE_SOURCE.get(source, source)}-{placement}-{camp}'
-    assert len(ct) <= 30, f'App Store campaign token over 30 characters: {ct}'
-    return ct
-
-
-def app_store(source, placement, camp, cc='us', l=''):
+def app_store(source, cc='us', l=''):
     """The App Store link, at the storefront cc (in language l), with its campaign."""
-    for v in (source, placement, camp):
-        assert TAG.fullmatch(v), v
+    assert TAG.fullmatch(source), source
     q = {'l': l} if l else {}
     if APPLE_PROVIDER_TOKEN:
-        q.update(pt=APPLE_PROVIDER_TOKEN, ct=apple_ct(source, placement, camp), mt='8')
+        q.update(pt=APPLE_PROVIDER_TOKEN, ct=source, mt='8')
     return f'https://apps.apple.com/{cc}/app/id{APP_STORE_ID}' + (f'?{urlencode(q)}' if q else '')
 
 
@@ -117,14 +109,13 @@ def google_play(source, placement, camp, hl=''):
     return f'https://play.google.com/store/apps/details?{urlencode(q)}'
 
 
-def smart_banner(loc):
+def smart_banner():
     """Safari's Smart App Banner: the app, and its campaign in affiliate-data (Apple's
     help says a banner takes both tokens without giving the syntax; this is the form
     developers use, a campaign link's query)."""
     if not APPLE_PROVIDER_TOKEN:
         return f'app-id={APP_STORE_ID}'
-    ct = apple_ct('website', 'smart_banner', campaign(loc))
-    return f'app-id={APP_STORE_ID}, affiliate-data=pt={APPLE_PROVIDER_TOKEN}&ct={ct}&mt=8'
+    return f'app-id={APP_STORE_ID}, affiliate-data=pt={APPLE_PROVIDER_TOKEN}&ct=website&mt=8'
 
 
 def sub_once(pattern, repl, s, what):
@@ -138,13 +129,13 @@ def static_links():
     install prompt on Android, related_applications), which aren't per locale."""
     f = ROOT / 'llms.txt'
     s = f.read_text()
-    s = sub_once(r'(- \[App Store\]\()[^)]*(\))', app_store('llms_txt', 'download_list', 'en_us'), s, 'llms.txt App Store')
+    s = sub_once(r'(- \[App Store\]\()[^)]*(\))', app_store('llms_txt'), s, 'llms.txt App Store')
     s = sub_once(r'(- \[Google Play\]\()[^)]*(\))', google_play('llms_txt', 'download_list', 'en_us'), s, 'llms.txt Google Play')
     f.write_text(s)
     f = ROOT / 'site.webmanifest'
     s = f.read_text()
     s = sub_once(r'("platform": "play", "url": ")[^"]*(")', google_play('website', 'install_prompt', 'all'), s, 'manifest play')
-    s = sub_once(r'("platform": "itunes", "url": ")[^"]*(")', app_store('website', 'install_prompt', 'all'), s, 'manifest itunes')
+    s = sub_once(r'("platform": "itunes", "url": ")[^"]*(")', app_store('website'), s, 'manifest itunes')
     json.loads(s)
     f.write_text(s)
 
@@ -261,7 +252,7 @@ def page(loc, t, store, order):
 
     def stores(placement, lazy):
         lz = ' loading="lazy"' if lazy else ''
-        apple = app_store('website', placement, campaign(loc), cc, l)
+        apple = app_store('website', cc, l)
         play = google_play('website', placement, campaign(loc), hl)
         return f'''      <div class="stores">
         <a class="apple" href="{e(apple)}"><img src="/assets/img/{b}" width="{bw}" height="{bh}" alt="{e(badge_alt(loc))}"{lz}></a>
@@ -282,7 +273,7 @@ def page(loc, t, store, order):
   <meta name="color-scheme" content="dark">
 
   <!-- Smart App Banner (Safari on iPhone and iPad) -->
-  <meta name="apple-itunes-app" content="{e(smart_banner(loc))}">
+  <meta name="apple-itunes-app" content="{e(smart_banner())}">
 
   <!-- Sharing -->
   <meta property="og:type" content="website">

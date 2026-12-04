@@ -90,11 +90,11 @@ store link by hand; change the script and run it.
 
 | Where | source | placement | campaign | Apple's `ct` |
 |---|---|---|---|---|
-| Home page, the badges under the headline | `website` | `hero_badge` | the locale | `web-hero_badge-ro` |
-| Home page, the badges at the end (after the questions) | `website` | `bottom_badge` | the locale | `web-bottom_badge-ro` |
-| Safari's Smart App Banner (iPhone, iPad; App Store only) | `website` | `smart_banner` | the locale | `web-smart_banner-ro` |
-| `site.webmanifest` (Chrome's install prompt on Android) | `website` | `install_prompt` | `all` | `web-install_prompt-all` |
-| `llms.txt` (AI assistants) | `llms_txt` | `download_list` | `en_us` | `llms_txt-download_list-en_us` |
+| Home page, the badges under the headline | `website` | `hero_badge` | the locale | `website` |
+| Home page, the badges at the end (after the questions) | `website` | `bottom_badge` | the locale | `website` |
+| Safari's Smart App Banner (iPhone, iPad; App Store only) | `website` | `smart_banner` | the locale | `website` |
+| `site.webmanifest` (Chrome's install prompt on Android) | `website` | `install_prompt` | `all` | `website` |
+| `llms.txt` (AI assistants) | `llms_txt` | `download_list` | `en_us` | `llms_txt` |
 
 The locale is its id in lower case with `_` for `-`: `en_us`, `ro`, `pt_br`, `zh_hant`.
 Every value is one lower-case word (letters, digits, `_`): the app keeps Play's as they
@@ -111,13 +111,14 @@ and carry nothing.
   install prompt passes the manifest's referrer on, with its own `playinline=chrome_inline`
   after it, which the app ignores.
 - **App Store:** an App Store Connect campaign: `pt` (the provider token, one for the
-  developer account, `APPLE_PROVIDER_TOKEN` in the script), `ct` (the campaign token,
-  `<source>-<placement>-<campaign>` with `website` shortened to `web`; Apple takes up
-  to 30 characters, the script refuses more) and `mt=8`, after Russian's `l=ru`:
-  `…/ro/app/id6827578736?pt=…&ct=web-hero_badge-ro&mt=8`. The Smart App Banner carries
-  them as `affiliate-data=pt=…&ct=…&mt=8` (Apple's help says a banner can carry both
-  tokens but gives no syntax; this is the form developers use, so check that
-  `web-smart_banner-*` campaigns show up). With
+  developer account, `APPLE_PROVIDER_TOKEN` in the script), `ct` (the campaign token, the source
+  alone: `website` or `llms_txt`) and `mt=8`, after Russian's `l=ru`:
+  `…/ro/app/id6827578736?pt=…&ct=website&mt=8`. Only the source, not the placement or
+  locale (Andrei, 4 Dec): App Analytics splits a campaign by territory itself, and at our
+  numbers some 90 finer campaigns would mostly sit under Apple's threshold of 5. The
+  Smart App Banner carries them as `affiliate-data=pt=…&ct=website&mt=8` (Apple's help
+  says a banner can carry both tokens but gives no syntax; this is the form developers
+  use; its installs count with the badges'). With
   `APPLE_PROVIDER_TOKEN` empty the App Store links carry no campaign. Apple keeps `ct`
   to itself: the app can't read it, and it isn't on Amplitude. It shows only in App
   Store Connect › Apps › HeyNap › Analytics (Acquisition › Campaigns, or Metrics with a
@@ -126,10 +127,9 @@ and carry nothing.
   once five people have downloaded through it, and any figure under 5 is hidden.
   Downloads and sales count everyone; usage figures (sessions, retention) only people
   who share analytics with developers.
-- **Tagging a new link:** build it in the script with `app_store(source, placement,
-  campaign, cc, l)` and `google_play(source, placement, campaign, hl)`, a new
-  placement a new word (`web-<placement>-zh_hant` leaves it 18 characters), and add its
-  row above. A link elsewhere (an ad, a post) uses the same parameters with its own
+- **Tagging a new link:** build it in the script with `app_store(source, cc, l)` and
+  `google_play(source, placement, campaign, hl)`, a new placement a new word, and add
+  its row above. A link elsewhere (an ad, a post) uses the same parameters with its own
   source (the app's CLAUDE.md, "Ad links to Play").
 
 The support, privacy and terms pages stay English for now.
