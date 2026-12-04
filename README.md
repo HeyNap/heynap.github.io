@@ -56,7 +56,8 @@ python3 tools/build-locales.py
 from `tools/site-i18n/<locale>.json` (the page's words; edit those, never the pages) and
 `tools/site-i18n/_store.json` (each screenshot's alt text: its `storeCopy` headline and
 sub-line, never read off the image). It also writes the footer's language picker into
-every page, the hreflang links, and the home pages' entries in `sitemap.xml`.
+every page, the hreflang links, the home pages' entries in `sitemap.xml`, and every
+store link on the site, `llms.txt`'s and `site.webmanifest`'s included (see "Store links").
 
 - **The screenshots:** the first three of `../heynap/fastlane/ios/screenshots/<locale>/`
   (`1_iphone_ring`, `2_iphone_remind`, `3_iphone_add`) as WebP in
@@ -78,6 +79,58 @@ every page, the hreflang links, and the home pages' entries in `sitemap.xml`.
   `play_alt` in each locale's JSON. The Play link's `hl` is `LOCALES`' last column.
 - **A new locale:** its entry in `LOCALES` (the script), its JSON, its screenshots and
   badge, then run the script.
+
+## Store links
+
+Every App Store and Google Play link on the site says where it sat, so installs from the
+site can be told apart from ads, search and other sites (4 Dec; browsers' web referrers
+alone are unreliable). `tools/build-locales.py` writes them all: the home pages' badges
+and Smart App Banner, and the links in `llms.txt` and `site.webmanifest`. Never edit a
+store link by hand; change the script and run it.
+
+| Where | source | placement | campaign | Apple's `ct` |
+|---|---|---|---|---|
+| Home page, the badges under the headline | `website` | `hero_badge` | the locale | `web-hero_badge-ro` |
+| Home page, the badges at the end (after the questions) | `website` | `bottom_badge` | the locale | `web-bottom_badge-ro` |
+| Safari's Smart App Banner (iPhone, iPad; App Store only) | `website` | `smart_banner` | the locale | `web-smart_banner-ro` |
+| `site.webmanifest` (Chrome's install prompt on Android) | `website` | `install_prompt` | `all` | `web-install_prompt-all` |
+| `llms.txt` (AI assistants) | `llms_txt` | `download_list` | `en_us` | `llms_txt-download_list-en_us` |
+
+The locale is its id in lower case with `_` for `-`: `en_us`, `ro`, `pt_br`, `zh_hant`.
+Every value is one lower-case word (letters, digits, `_`): the app keeps Play's as they
+come. The support page's links to the stores' subscription pages aren't install links
+and carry nothing.
+
+- **Google Play:** Play's install referrer, `referrer=` after `hl=`, URL-encoded:
+  `…?id=app.heynap.mobile&hl=ro&referrer=utm_source%3Dwebsite%26utm_medium%3Dhero_badge%26utm_campaign%3Dro`
+  (`&amp;` in HTML). Play hands it to the app at its first launch (it keeps it 90 days).
+  From app 1.0.5 on, with Share usage data on, it lands on the parent's Amplitude user:
+  `install_source` (`website`, `llms_txt`), `utm_source`, `utm_medium` (the placement),
+  `utm_campaign` (the locale), and the event `install_attributed`. An install from Play
+  without a link of ours reads `organic`; a link with no referrer, `not_set`. Chrome's
+  install prompt passes the manifest's referrer on, with its own `playinline=chrome_inline`
+  after it, which the app ignores.
+- **App Store:** an App Store Connect campaign: `pt` (the provider token, one for the
+  developer account, `APPLE_PROVIDER_TOKEN` in the script), `ct` (the campaign token,
+  `<source>-<placement>-<campaign>` with `website` shortened to `web`; Apple takes up
+  to 30 characters, the script refuses more) and `mt=8`, after Russian's `l=ru`:
+  `…/ro/app/id6827578736?pt=…&ct=web-hero_badge-ro&mt=8`. The Smart App Banner carries
+  them as `affiliate-data=pt=…&ct=…&mt=8` (Apple's help says a banner can carry both
+  tokens but gives no syntax; this is the form developers use, so check that
+  `web-smart_banner-*` campaigns show up). With
+  `APPLE_PROVIDER_TOKEN` empty the App Store links carry no campaign. Apple keeps `ct`
+  to itself: the app can't read it, and it isn't on Amplitude. It shows only in App
+  Store Connect › Apps › HeyNap › Analytics (Acquisition › Campaigns, or Metrics with a
+  Campaign filter), as totals: a first-time download counts when it comes within 24
+  hours of the tap, the latest campaign link tapped gets the credit, a campaign appears
+  once five people have downloaded through it, and any figure under 5 is hidden.
+  Downloads and sales count everyone; usage figures (sessions, retention) only people
+  who share analytics with developers.
+- **Tagging a new link:** build it in the script with `app_store(source, placement,
+  campaign, cc, l)` and `google_play(source, placement, campaign, hl)`, a new
+  placement a new word (`web-<placement>-zh_hant` leaves it 18 characters), and add its
+  row above. A link elsewhere (an ad, a post) uses the same parameters with its own
+  source (the app's CLAUDE.md, "Ad links to Play").
 
 The support, privacy and terms pages stay English for now.
 

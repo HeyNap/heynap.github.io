@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Writes the home page for every App Store locale: en-US at the root
 (index.html), every other locale in its own folder (/ro/, /en-GB/, …), and
-the home page's entries in sitemap.xml.
+the home page's entries in sitemap.xml. It also writes the store links in llms.txt
+and site.webmanifest, so every store link on the site is tagged here (see README,
+"Store links").
 
 The words: tools/site-i18n/<locale>.json (the page) and _store.json (the
 screenshots' alt text: each one's storeCopy headline and sub-line, exported
@@ -15,6 +17,7 @@ import html
 import json
 import re
 from pathlib import Path
+from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parent.parent
 I18N = ROOT / 'tools/site-i18n'
@@ -54,6 +57,12 @@ LOCALES = {
 }
 
 APP_STORE_ID = '6827578736'
+PLAY_ID = 'app.heynap.mobile'
+
+# App Store Connect's provider token, the pt= of any campaign link (App Store Connect ›
+# Apps › HeyNap › Analytics › Acquisition › Campaigns › +). One per developer account.
+# Empty: the App Store links carry no campaign (Apple needs both pt and ct).
+APPLE_PROVIDER_TOKEN = ''
 
 # id: (App Store storefront, its language when not the storefront's main one). Russian has
 # no storefront of ours in Russian (Russia isn't a launch country), so the US one, which
@@ -69,9 +78,75 @@ STOREFRONT = {
 }
 
 
-def app_store(loc):
-    cc, l = STOREFRONT[loc]
-    return f'https://apps.apple.com/{cc}/app/id{APP_STORE_ID}' + (f'?l={l}' if l else '')
+# Every store link says where it sat (README, "Store links"): Google Play's install
+# referrer as utm_source (website, llms_txt), utm_medium (the placement: hero_badge…) and
+# utm_campaign (the locale id in lower case, en_us, zh_hant; all for the manifest), and
+# App Store Connect's campaign token, ct, as "<source>-<placement>-<campaign>" with
+# website shortened to web (Apple takes 30 characters). One word each: the app keeps
+# Play's values as they come.
+TAG = re.compile(r'[a-z0-9_]+')
+APPLE_SOURCE = {'website': 'web'}
+
+
+def campaign(loc):
+    return loc.lower().replace('-', '_')
+
+
+def apple_ct(source, placement, camp):
+    ct = f'{APPLE_SOURCE.get(source, source)}-{placement}-{camp}'
+    assert len(ct) <= 30, f'App Store campaign token over 30 characters: {ct}'
+    return ct
+
+
+def app_store(source, placement, camp, cc='us', l=''):
+    """The App Store link, at the storefront cc (in language l), with its campaign."""
+    for v in (source, placement, camp):
+        assert TAG.fullmatch(v), v
+    q = {'l': l} if l else {}
+    if APPLE_PROVIDER_TOKEN:
+        q.update(pt=APPLE_PROVIDER_TOKEN, ct=apple_ct(source, placement, camp), mt='8')
+    return f'https://apps.apple.com/{cc}/app/id{APP_STORE_ID}' + (f'?{urlencode(q)}' if q else '')
+
+
+def google_play(source, placement, camp, hl=''):
+    """The Google Play link (in language hl) with its install referrer."""
+    for v in (source, placement, camp):
+        assert TAG.fullmatch(v), v
+    q = {'id': PLAY_ID} | ({'hl': hl} if hl else {})
+    q['referrer'] = urlencode({'utm_source': source, 'utm_medium': placement, 'utm_campaign': camp})
+    return f'https://play.google.com/store/apps/details?{urlencode(q)}'
+
+
+def smart_banner(loc):
+    """Safari's Smart App Banner: the app, and its campaign in affiliate-data (Apple's
+    help says a banner takes both tokens without giving the syntax; this is the form
+    developers use, a campaign link's query)."""
+    if not APPLE_PROVIDER_TOKEN:
+        return f'app-id={APP_STORE_ID}'
+    ct = apple_ct('website', 'smart_banner', campaign(loc))
+    return f'app-id={APP_STORE_ID}, affiliate-data=pt={APPLE_PROVIDER_TOKEN}&ct={ct}&mt=8'
+
+
+def sub_once(pattern, repl, s, what):
+    s, n = re.subn(pattern, lambda m: m.group(1) + repl + m.group(2), s)
+    assert n == 1, f'{what}: {n} matches'
+    return s
+
+
+def static_links():
+    """The store links in llms.txt (for AI assistants) and site.webmanifest (Chrome's
+    install prompt on Android, related_applications), which aren't per locale."""
+    f = ROOT / 'llms.txt'
+    s = f.read_text()
+    s = sub_once(r'(- \[App Store\]\()[^)]*(\))', app_store('llms_txt', 'download_list', 'en_us'), s, 'llms.txt App Store')
+    s = sub_once(r'(- \[Google Play\]\()[^)]*(\))', google_play('llms_txt', 'download_list', 'en_us'), s, 'llms.txt Google Play')
+    f.write_text(s)
+    f = ROOT / 'site.webmanifest'
+    s = f.read_text()
+    s = sub_once(r'("platform": "play", "url": ")[^"]*(")', google_play('website', 'install_prompt', 'all'), s, 'manifest play')
+    s = sub_once(r'("platform": "itunes", "url": ")[^"]*(")', app_store('website', 'install_prompt', 'all'), s, 'manifest itunes')
+    json.loads(s)
+    f.write_text(s)
 
 
 # Apple's badge wording, the badge's alt text.
@@ -182,11 +257,15 @@ def page(loc, t, store, order):
         "isPartOf": {{ "@id": "{SITE}/#site" }}
       }},''')
 
-    def stores(lazy):
+    cc, l = STOREFRONT[loc]
+
+    def stores(placement, lazy):
         lz = ' loading="lazy"' if lazy else ''
+        apple = app_store('website', placement, campaign(loc), cc, l)
+        play = google_play('website', placement, campaign(loc), hl)
         return f'''      <div class="stores">
-        <a class="apple" href="{app_store(loc)}"><img src="/assets/img/{b}" width="{bw}" height="{bh}" alt="{e(badge_alt(loc))}"{lz}></a>
-        <a class="play" href="https://play.google.com/store/apps/details?id=app.heynap.mobile&amp;hl={hl}"><img src="/assets/img/{play_badge(loc)}" width="175" height="52" alt="{e(t["play_alt"])}"{lz}></a>
+        <a class="apple" href="{e(apple)}"><img src="/assets/img/{b}" width="{bw}" height="{bh}" alt="{e(badge_alt(loc))}"{lz}></a>
+        <a class="play" href="{e(play)}"><img src="/assets/img/{play_badge(loc)}" width="175" height="52" alt="{e(t["play_alt"])}"{lz}></a>
       </div>'''
 
     return f'''<!doctype html>
@@ -203,7 +282,7 @@ def page(loc, t, store, order):
   <meta name="color-scheme" content="dark">
 
   <!-- Smart App Banner (Safari on iPhone and iPad) -->
-  <meta name="apple-itunes-app" content="app-id={APP_STORE_ID}">
+  <meta name="apple-itunes-app" content="{e(smart_banner(loc))}">
 
   <!-- Sharing -->
   <meta property="og:type" content="website">
@@ -293,7 +372,7 @@ def page(loc, t, store, order):
       <img class="icon" src="/assets/img/icon-192.png" srcset="/assets/img/icon-192.png 1x, /assets/img/icon-512.png 3x" width="112" height="112" alt="{e(t["icon_alt"])}">
       <h1>{e(t["h1"])}</h1>
       <p class="lede">{e(t["lede"])}</p>
-{stores(False)}
+{stores('hero_badge', False)}
     </section>
 
     <section class="wrap" aria-label="{e(t["screens_label"])}">
@@ -310,7 +389,7 @@ def page(loc, t, store, order):
     <section class="cta wrap" aria-labelledby="get">
       <h2 id="get">{e(t["get"])}</h2>
       <p>{e(t["get_text"])}</p>
-{stores(True)}
+{stores('bottom_badge', True)}
       <p class="note">{e(t["note"])}</p>
     </section>
   </main>
@@ -368,7 +447,9 @@ def main():
         out.parent.mkdir(exist_ok=True)
         out.write_text(page(loc, t, store, order))
     sitemap(order, datetime.date.today().isoformat())
-    print(f'{len(order)} pages')
+    static_links()
+    print(f'{len(order)} pages' + ('' if APPLE_PROVIDER_TOKEN else
+          '; App Store links without a campaign: APPLE_PROVIDER_TOKEN is empty'))
 
 
 main()
