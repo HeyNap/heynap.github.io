@@ -62,7 +62,7 @@ PLAY_ID = 'app.heynap.mobile'
 # App Store Connect's provider token, the pt= of any campaign link (App Store Connect ›
 # Apps › HeyNap › Analytics › Acquisition › Campaigns › +). One per developer account.
 # Empty: the App Store links carry no campaign (Apple needs both pt and ct).
-APPLE_PROVIDER_TOKEN = ''
+APPLE_PROVIDER_TOKEN = '119058036'
 
 # id: (App Store storefront, its language when not the storefront's main one). Russian has
 # no storefront of ours in Russian (Russia isn't a launch country), so the US one, which
