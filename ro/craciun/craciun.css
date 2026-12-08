@@ -1,0 +1,109 @@
+.craciun {
+  --holiday-surface: #211a23;
+  --holiday-line: #47353b;
+  --holiday-green: #171d19;
+  --holiday-gold: #efc98b;
+  --holiday-cream: #fff3e2;
+  --holiday-muted: #d3c3ba;
+  color: var(--holiday-cream);
+  background: #18121c;
+  background-image: radial-gradient(ellipse at 86% 7%, #34261e 0%, transparent 42%),
+    radial-gradient(ellipse at 16% 53%, #242b21 0%, transparent 47%);
+}
+
+.holiday-wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.holiday-header, .holiday-footer { display: flex; align-items: center; gap: 24px; }
+.holiday-header { min-height: 84px; justify-content: space-between; }
+.holiday-header .brand { color: var(--holiday-cream); }
+.home-link, .holiday-footer a { color: var(--holiday-muted); }
+.home-link:hover, .holiday-footer a:hover { color: var(--holiday-cream); }
+
+.holiday-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding-block: 42px 72px;
+}
+.holiday-intro h1 { margin: 0 0 20px; font-size: clamp(44px, 5.2vw, 76px); line-height: .99; }
+.holiday-date { color: var(--holiday-gold); font-weight: 700; margin: 0 0 18px; }
+.holiday-lede, .demo-copy > p, .holiday-catalog p { color: var(--holiday-muted); font-size: 1.125rem; }
+.holiday-lede { max-width: 34ch; margin: 0 0 26px; }
+.holiday-art {
+  display: block;
+  overflow: hidden;
+  border: 1px solid #a87b4d70;
+  border-radius: 22px;
+  box-shadow: 0 24px 70px #08080b80;
+}
+.holiday-art img { display: block; width: 100%; height: auto; }
+.holiday-button {
+  display: inline-flex;
+  gap: 1rem;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 100px;
+  background: var(--holiday-gold);
+  color: #271a16;
+  font-weight: 700;
+  text-decoration: none;
+}
+.holiday-button:hover { background: #ffe0aa; color: #271a16; }
+
+.holiday-demo, .holiday-catalog {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(30px, 8vw, 110px);
+  padding: clamp(26px, 6vw, 65px);
+  border: 1px solid var(--holiday-line);
+  border-radius: 24px;
+}
+.holiday-demo { align-items: center; background: var(--holiday-surface); scroll-margin-top: 24px; }
+.holiday-demo h2, .holiday-catalog h2 { margin: 0 0 16px; font-size: clamp(32px, 4vw, 52px); }
+.demo-copy > p { margin: 0; max-width: 37ch; }
+.demo-scenes { margin: 24px 0; }
+.demo-scenes div { padding: 12px 0; border-top: 1px solid var(--holiday-line); }
+.demo-scenes dt { font-weight: 700; color: var(--holiday-gold); }
+.demo-scenes dd { margin: 3px 0 0; color: var(--holiday-muted); }
+.store-badge { display: inline-flex; }
+.store-badge img { display: block; }
+.demo-player { margin: 0; justify-self: center; width: min(100%, 290px); }
+.demo-player video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 720 / 1566;
+  background: #100d19;
+  border: 1px solid #725a51;
+  border-radius: 18px;
+}
+.demo-player figcaption { margin-top: 12px; color: var(--holiday-muted); font-size: .925rem; text-align: center; }
+
+.holiday-catalog { margin-top: clamp(24px, 5vw, 56px); background: var(--holiday-green); }
+.holiday-catalog p { margin: 0; }
+.holiday-tracks { margin: 0; padding: 0; list-style: none; }
+.holiday-tracks li {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid #69554180;
+}
+.holiday-tracks li:last-child { border-bottom: 0; }
+.holiday-tracks li span:last-child { color: var(--holiday-gold); text-align: right; }
+.holiday-footer { flex-wrap: wrap; min-height: 100px; font-size: .95rem; }
+.craciun a:focus-visible { outline: 2px solid #ffdb9c; outline-offset: 5px; }
+
+@media (max-width: 760px) {
+  .holiday-wrap { width: min(560px, calc(100% - 32px)); }
+  .holiday-header { min-height: 68px; }
+  .holiday-hero, .holiday-demo, .holiday-catalog { grid-template-columns: 1fr; }
+  .holiday-hero { padding-block: 12px 36px; }
+  .holiday-art { grid-row: 1; }
+  .holiday-art img { aspect-ratio: 3 / 2; object-fit: cover; object-position: center 32%; }
+  .holiday-hero h1 { max-width: 13ch; }
+  .holiday-demo, .holiday-catalog { padding: 24px; }
+  .holiday-demo { gap: 22px; }
+  .demo-player { grid-row: 2; }
+}
